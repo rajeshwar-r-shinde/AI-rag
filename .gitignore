@@ -1,0 +1,4 @@
+data/vector_store
+rag_pipeline/__pycache__
+uv.lock
+.venv

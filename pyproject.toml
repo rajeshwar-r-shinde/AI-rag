@@ -1,0 +1,37 @@
+[project]
+name = "ct-agent"
+version = "0.1.0"
+description = "RAG pipeline for ct-agent application"
+readme = "README.md"
+authors = [
+    { name = "Rajeshwar Shinde", email = "rajeshwar.raosaheb-shinde@in.abb.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "langchain>=1.3.16",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.6.0",
+    "langchain-ollama>=1.1.0",
+    "langchain-text-splitters>=1.1.2",
+    "numpy>=2.5.2",
+    "pypdf>=6.16.1",
+    "python-dotenv>=1.2.3",
+    "sentence-transformers>=6.0.0",
+    "torch>=2.13.0",
+]
+
+[project.scripts]
+ct-agent = "ct_agent:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+allow-insecure-host = [
+  "download.pytorch.org",
+  "download-r2.pytorch.org"
+]
+package = false
+system-certs = true
