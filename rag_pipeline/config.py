@@ -14,6 +14,17 @@ COLLECTION_NAME: str = "pdf_documents"
 EMBEDDING_MODEL_NAME: str = "BAAI/bge-base-en-v1.5"
 EMBEDDING_BATCH_SIZE: int = 64
 
+# Folder holding a local copy of the model above, e.g. "./models/bge-base-en-v1.5"
+# (on Windows use r"C:\models\bge-base-en-v1.5"). Leave as "" to load by name
+# from the Hugging Face cache, downloading it on first use.
+LOCAL_EMBEDDING_MODEL_PATH: str = ""
+
+# GPU for embeddings:
+#   None  = auto-detect (default): GPU if available, otherwise CPU
+#   True  = use the GPU; falls back to CPU with a warning if none is found
+#   False = always use the CPU
+USE_GPU: bool | None = None
+
 # LLM (Ollama)
 LLM_MODEL_NAME: str = "qwen3.5-4b "
 LLM_OLLAMA_HOST: str = "http://127.0.0.1:11434"

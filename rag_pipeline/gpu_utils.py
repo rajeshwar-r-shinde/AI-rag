@@ -8,6 +8,7 @@ live VRAM usage through `nvidia-smi`.
 import subprocess
 from typing import Any, Dict, Optional
 
+from .config import USE_GPU
 from .logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -33,6 +34,10 @@ class GPUMonitor:
         Returns:
             True if a CUDA GPU is available, False otherwise.
         """
+        if USE_GPU is False:
+            logger.info("USE_GPU is False in config.py; using CPU.")
+            return False
+
         try:
             import torch
             if torch.cuda.is_available():
@@ -40,7 +45,10 @@ class GPUMonitor:
                 return True
         except Exception as e:
             logger.warning("GPU check failed: %s", e)
-        logger.info("GPU not available; using CPU.")
+        if USE_GPU:
+            logger.warning("USE_GPU is True in config.py, but no GPU was found; using CPU.")
+        else:
+            logger.info("GPU not available; using CPU.")
         return False
 
     def get_gpu_info(self) -> Optional[Dict[str, Any]]:

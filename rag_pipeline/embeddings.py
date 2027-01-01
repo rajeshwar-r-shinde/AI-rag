@@ -6,12 +6,17 @@ dynamically if VRAM is constrained.
 """
 
 import multiprocessing
-from typing import List, Optional
+from pathlib import Path
+from typing import List, Optional, Tuple
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from .config import EMBEDDING_BATCH_SIZE, EMBEDDING_MODEL_NAME
+from .config import (
+    EMBEDDING_BATCH_SIZE,
+    EMBEDDING_MODEL_NAME,
+    LOCAL_EMBEDDING_MODEL_PATH,
+)
 from .gpu_utils import GPUMonitor
 from .logging_config import get_logger
 
@@ -39,6 +44,20 @@ class EmbeddingManager:
 
         self._load_model()
 
+    def _resolve_model_source(self) -> Tuple[str, bool]:
+        """Return (path or name to load, whether to stay offline)."""
+        # The local path is only for the configured model, not a custom one.
+        if LOCAL_EMBEDDING_MODEL_PATH and self.model_name == EMBEDDING_MODEL_NAME:
+            path = Path(LOCAL_EMBEDDING_MODEL_PATH).expanduser()
+            if (path / "modules.json").is_file():
+                return str(path), True
+            logger.warning(
+                "No model found at %s; loading %s by name instead.",
+                path,
+                self.model_name,
+            )
+        return self.model_name, False
+
     def _load_model(self) -> None:
         """Load the SentenceTransformer model onto the target device.
 
@@ -47,8 +66,11 @@ class EmbeddingManager:
                 the model, after logging it.
         """
         try:
-            logger.info("Loading embedding model: %s", self.model_name)
-            self.model = SentenceTransformer(self.model_name, device=self.device, local_files_only=False)
+            source, offline = self._resolve_model_source()
+            logger.info("Loading embedding model: %s", source)
+            self.model = SentenceTransformer(
+                source, device=self.device, local_files_only=offline
+            )
 
             if self.gpu_monitor.gpu_available:
                 logger.info("Moving embedding model to GPU (%s).", self.device)

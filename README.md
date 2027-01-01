@@ -219,3 +219,23 @@ All modules log through the centralized configuration in:
 ```text
 rag_pipeline/logging_config.py
 ```
+
+## Configuration
+
+For using Custom Qwen model, download a local copy of .GGUF file (ex.Qwen_Qwen3.5-4B-Q6_K_L.gguf) and create a Modelfile with below contents
+
+```Modelfile
+FROM Qwen_Qwen3.5-4B-Q6_K_L.gguf
+#PARAMETER num_ctx 32768
+```
+And run the model using
+
+```text
+
+```
+
+For offline use, download a local copy of the model with the command below, then set the path to ./models/bge-base-en-v1.5
+
+```text
+python -c "from sentence_transformers import SentenceTransformer as S; S('BAAI/bge-base-en-v1.5').save('./models/bge-base-en-v1.5')"
+```
